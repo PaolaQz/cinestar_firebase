@@ -1,0 +1,62 @@
+import {db} from './firebase.js';
+import {collection,getDocs, query, where} from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+const getPelicula= async () => {
+    const idRaw =(new URLSearchParams(window.location.search)).get('id');
+    const id = idRaw ? String(idRaw):null;
+
+
+    const peliculasRef = collection(db, 'peliculas');
+    const q = query(peliculasRef, where("id", "==",id));
+    const querySnapshot = await getDocs(q);
+
+    if(querySnapshot.empty){
+        document.getElementById('contenido-interno').innerHTML = `<p>"Pelicula no encontrada"</p>`;
+        return;
+    }
+
+    const docSnap = querySnapshot.docs[0];
+    const pelicula = docSnap.data();
+
+    document.getElementById('contenido-interno').innerHTML=
+         `
+            <br/><h1>Cartelera</h1><br/>
+            <div class="contenido-pelicula">
+                <div class="datos-pelicula">
+                    <h2>${pelicula.Titulo}</h2>
+                    <p>${pelicula.Sinopsis}</p>
+                    <br/>
+                    <div class="tabla">
+                        <div class="fila">
+                            <div class="celda-titulo">Título Original :</div>
+                            <div class="celda">${pelicula.Titulo}</div>
+                        </div>
+                        <div class="fila">
+                            <div class="celda-titulo">Estreno :</div>
+                            <div class="celda">${pelicula.FechaEstreno}</div>
+                        </div>
+                        <div class="fila">
+                            <div class="celda-titulo">Género :</div>
+                            <div class="celda">${pelicula.Genero}</div>
+                        </div>
+                        <div class="fila">
+                            <div class="celda-titulo">Director :</div>
+                            <div class="celda">${pelicula.Director}</div>
+                        </div>
+                        <div class="fila">
+                            <div class="celda-titulo">Reparto :</div>
+                            <div class="celda">${pelicula.Reparto}</div>
+                        </div>
+                    </div>
+                </div>
+                <img src="img/pelicula/${id}.jpg" width="160" height="226"><br/><br/>
+            </div>
+            <div class="pelicula-video">
+                <embed src="https://www.youtube.com/v/${pelicula.Link}" type="application/x-shockwave-flash" allowscriptaccess="always" allowfullscreen="true" width="580" height="400">
+            </div>
+        `;
+		}
+
+
+
+getPelicula();

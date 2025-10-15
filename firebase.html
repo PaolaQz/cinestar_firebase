@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+  </head>
+  <body>
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+      import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBwYohsq9BUx4Mcj8PxE8RlyWiLsC-xR20",
+    authDomain: "paola-cinestar.firebaseapp.com",
+    projectId: "paola-cinestar",
+    storageBucket: "paola-cinestar.firebasestorage.app",
+    messagingSenderId: "111027187765",
+    appId: "1:111027187765:web:a49c66f3c675277d41c17c"
+  };
+
+ // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+
+
+      /*const setPeliculas = async() =>{
+        const data = await fetch('http://localhost/cinestar_sweb_php/peliculas')
+        const peliculas = await data.json()
+        peliculas.data.forEach(pelicula => {
+          addDoc(collection(db,'peliculas'), pelicula)
+        })
+      }*/
+
+
+      const setPeliculas = async() =>{
+        const data = await fetch('http://localhost/cinestar_sweb_php/peliculas')
+        const peliculas = await data.json()
+        //console.log(data)
+        peliculas.data.forEach(pelicula => {
+          pelicula.tipo = "cartelera";
+          addDoc(collection(db,'peliculas'), pelicula)
+        })
+
+      
+      }
+      const setProxEstrenos = async () => {
+        const data = await fetch("http://localhost/cinestar_sweb_php/peliculas/estrenos");
+        const estrenos = await data.json();
+
+        estrenos.data.forEach(estreno => {
+          estreno.tipo = "estrenos";
+          addDoc(collection(db, "peliculas"), estreno);
+        });
+
+        
+      }
+      const setCines = async() =>{
+        const data = await fetch('http://localhost/cinestar_sweb_php/cines')
+        const cines = await data.json()
+        cines.data.forEach(async cine => {
+          const peliculas = await fetch(`http://localhost/cinestar_sweb_php/cines/${cine.id}/peliculas`)
+          cine.peliculas = (await peliculas.json()).data
+
+          const tarifas = await fetch(`http://localhost/cinestar_sweb_php/cines/${cine.id}/tarifas`)
+          cine.tarifas = (await tarifas.json()).data
+          addDoc(collection(db,'cines'), cine)
+        })
+
+      }
+
+      setPeliculas()
+      setCines()
+      //setProxEstrenos()
+    </script>
+
+  </body>
+</html>
